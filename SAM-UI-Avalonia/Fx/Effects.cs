@@ -62,6 +62,7 @@ public abstract class FxControl : Control
         FxClock.Tick += OnTick;
         FxClock.EnabledChanged += InvalidateVisual;
         Skin.Changed += InvalidateVisual;
+        FxSettings.Changed += InvalidateVisual;
         FxClock.Acquire();
     }
 
@@ -73,13 +74,17 @@ public abstract class FxControl : Control
         FxClock.Tick -= OnTick;
         FxClock.EnabledChanged -= InvalidateVisual;
         Skin.Changed -= InvalidateVisual;
+        FxSettings.Changed -= InvalidateVisual;
         FxClock.Release();
     }
 
     private void OnTick()
     {
-        if (IsEffectivelyVisible) InvalidateVisual();
+        if (Animated && IsEffectivelyVisible) InvalidateVisual();
     }
+
+    /// <summary>False = this control is showing a still image right now (no redraw on every tick).</summary>
+    protected virtual bool Animated => true;
 
     /// <summary>Time to draw with: frozen when effects are off.</summary>
     protected static double Now => FxClock.Enabled ? FxClock.T : 12.3;
@@ -102,9 +107,12 @@ public sealed class CopperHeader : FxControl
     public string Line2 { get => GetValue(Line2Property); set => SetValue(Line2Property, value); }
     public double ReserveRight { get => GetValue(ReserveRightProperty); set => SetValue(ReserveRightProperty, value); }
 
+    /// <summary>ANiMATED LOGO off in SETUP: one still frame.</summary>
+    protected override bool Animated => FxSettings.AnimatedLogo;
+
     public override void Render(DrawingContext ctx)
     {
-        double t = Now;
+        double t = FxSettings.AnimatedLogo ? Now : 12.3;
         double w = Bounds.Width, h = Bounds.Height;
         if (w < 10 || h < 10) return;
 

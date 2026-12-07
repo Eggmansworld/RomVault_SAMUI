@@ -56,6 +56,7 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _cfg = cfg;
         _statsTimer = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => UpdateTimeStats());
+        VectorBackdrop.EggGone += OnEggGone;
 
         CpuCount = Environment.ProcessorCount;
         MaxThreadCount = ThreadBudget;
@@ -1016,11 +1017,35 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
+    private const string DevilText = "...speak of the devil!", BoingText = "BOING!";
+
     /// <summary>The "D" easter egg.</summary>
     public void Devil()
     {
+        if (!EasterEggs || !EffectsOn) return;
         VectorBackdrop.TriggerDevil();
-        Message = "...speak of the devil!";
+        Message = DevilText;
+    }
+
+    /// <summary>A visitor has left: take its line off the status bar (unless something else was said since).</summary>
+    private void OnEggGone(string which)
+    {
+        if ((which == "devil" && Message == DevilText) || (which == "boing" && Message == BoingText))
+            Message = "";
+    }
+
+    /// <summary>SETUP > EASTER EGG OBJECTS.</summary>
+    public bool EasterEggs
+    {
+        get => _cfg.EasterEggs;
+        set { _cfg.EasterEggs = FxSettings.EasterEggs = value; _cfg.Save(); OnPropertyChanged(); }
+    }
+
+    /// <summary>SETUP > ANiMATED LOGO (off = a still image).</summary>
+    public bool AnimatedLogo
+    {
+        get => _cfg.AnimatedLogo;
+        set { _cfg.AnimatedLogo = FxSettings.AnimatedLogo = value; _cfg.Save(); OnPropertyChanged(); }
     }
 
     /// <summary>The Boing ball rolls out of the window onto the desktop when it leaves.</summary>
@@ -1033,8 +1058,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>The "A" easter egg on the main window.</summary>
     public void Boing()
     {
+        if (!EasterEggs || !EffectsOn) return;
         VectorBackdrop.TriggerBoing();
-        Message = "BOING!";
+        Message = BoingText;
     }
 
     /// <summary>The + / - easter egg on the main window.</summary>

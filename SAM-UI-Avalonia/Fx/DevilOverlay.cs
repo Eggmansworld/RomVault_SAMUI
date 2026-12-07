@@ -33,17 +33,20 @@ public sealed class DevilOverlay : Window
 
     /// <param name="topLeft">Sprite's top-left on screen (pixels).</param>
     /// <param name="px">Size of one sprite pixel (DIPs).</param>
-    public static void Launch(PixelPoint topLeft, double px, double scale, bool faceLeft)
+    /// <returns>True if the desktop window took over (it reports the devil gone when it closes).</returns>
+    public static bool Launch(PixelPoint topLeft, double px, double scale, bool faceLeft)
     {
-        if (_current != null) return;
+        if (_current != null) return false;
         try
         {
             _current = new DevilOverlay(topLeft, px, scale, faceLeft);
             _current.Show();
+            return true;
         }
         catch
         {
             _current = null;
+            return false;
         }
     }
 
@@ -80,7 +83,7 @@ public sealed class DevilOverlay : Window
             _lastTicks = System.Diagnostics.Stopwatch.GetTimestamp();
             _timer.Start();
         };
-        Closed += (_, _) => { _timer.Stop(); _current = null; };
+        Closed += (_, _) => { _timer.Stop(); _current = null; VectorBackdrop.RaiseEggGone("devil"); };
     }
 
     private void Step()

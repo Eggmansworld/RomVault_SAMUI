@@ -48,6 +48,10 @@ public sealed class SamConfig
     public int StarCount { get; set; } = 180;
     /// <summary>The Boing ball rolls out onto the desktop when it leaves the window.</summary>
     public bool BoingEscapes { get; set; } = true;
+    /// <summary>The easter egg objects visit at all (SETUP > EASTER EGG OBJECTS).</summary>
+    public bool EasterEggs { get; set; } = true;
+    /// <summary>The SAM-UI logo at the top moves. Off = a still image.</summary>
+    public bool AnimatedLogo { get; set; } = true;
     /// <summary>Custom sine scroller text. Empty = the built-in text.</summary>
     public string? ScrollText { get; set; }
 

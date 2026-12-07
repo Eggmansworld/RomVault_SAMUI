@@ -31,17 +31,20 @@ public sealed class BoingOverlay : Window
     /// <param name="speed">Horizontal speed (DIP/s), <paramref name="dir"/> = +1 right / -1 left.</param>
     /// <param name="vy">Vertical speed (DIP/s, down = +).</param>
     /// <param name="g">Gravity (DIP/s²).</param>
-    public static void Launch(PixelPoint topLeft, double r, double scale, double dir, double speed, double spin, double vy, double g)
+    /// <returns>True if the desktop window took over (it reports the ball gone when it closes).</returns>
+    public static bool Launch(PixelPoint topLeft, double r, double scale, double dir, double speed, double spin, double vy, double g)
     {
-        if (_current != null) return;
+        if (_current != null) return false;
         try
         {
             _current = new BoingOverlay(topLeft, r, scale, dir, speed, spin, vy, g);
             _current.Show();
+            return true;
         }
         catch
         {
             _current = null; // no fancy exit then - not worth crashing for
+            return false;
         }
     }
 
@@ -78,7 +81,7 @@ public sealed class BoingOverlay : Window
             _lastTicks = System.Diagnostics.Stopwatch.GetTimestamp();
             _timer.Start();
         };
-        Closed += (_, _) => { _timer.Stop(); _current = null; };
+        Closed += (_, _) => { _timer.Stop(); _current = null; VectorBackdrop.RaiseEggGone("boing"); };
     }
 
     private void Step()

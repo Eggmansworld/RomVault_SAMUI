@@ -36,7 +36,7 @@ zip/7z archives into TorrentZip, Zip-ZSTD, 7Z-ZSTD and 7Z-LZMA, using RomVault's
 - **No more wrong-format surprises.** IN / OUT / THREADS always start on **your saved defaults** (★ SAVE AS DEFAULT). A one-off change is shown in yellow ("NOT YOUR DEFAULT") until the next launch. **DRY RUN** is never remembered.
 - **Never more than 80% of your CPU threads**, and workers run at below-normal priority, so the PC stays usable during hours-long jobs. The app default is 2 threads.
 - **PAUSE** (orange) freezes everything. **SOFT STOP** (yellow) finishes the files in progress and skips the rest. **HARD STOP** (red) aborts immediately and leaves the originals unchanged.
-- **Status bar:** state, files done / total and %, OK / FAIL / SKIP, size done / total, speed, elapsed time and a size-based ETA.
+- **Status bar:** state, files done / total and %, OK / FAIL / SKIP, size done / total, speed, elapsed time, a size-based ETA and a live **CPU monitor** (whole-PC CPU use, scrolling graph + %).
 - **Per-file progress in 1% steps** (the upstream engine reports every 5%), plus an animated stripe while a big archive is still being checked.
 
 ### Window and Windows niceties
@@ -48,9 +48,9 @@ zip/7z archives into TorrentZip, Zip-ZSTD, 7Z-ZSTD and 7Z-LZMA, using RomVault's
 
 ### Look and feel
 - **Warez style:** 5 themes (KEYGEN VIOLET, PHOSPHOR TERMiNAL, AMBER BBS, iCE CRACKTRO, BLOOD COPPER), copper bars behind a waving pixel logo, an **editable sine scroller**, a starfield with adjustable density, a scrolling wireframe floor, floating 3D vector objects (glenz cube, 4D tesseract, dodecahedron, DNA helix and more), bouncing vector balls, CRT scanlines and ANSI art.
-- **SETUP (F2)** switches every layer on or off and sets the theme, 3D object, ball count, star density and scroller text. The ANiMATED EFFECTS switch freezes everything to a still frame (zero CPU). Effects pause while the window is minimised.
+- **SETUP (F2)** switches every layer on or off and sets the theme, 3D object, ball count, star density and scroller text. The ANiMATED EFFECTS switch freezes everything to a still frame (zero CPU); ANiMATED LOGO keeps just the SAM-UI logo still. Effects pause while the window is minimised.
 - The **NFO (F1)** has the how-to, keyboard shortcuts and credits.
-- Rumour has it the app has a few visitors of its own... keep your eyes open. 👀
+- Rumour has it the app has a few visitors of its own... keep your eyes open. 👀 (Not your thing? SETUP > EASTER EGG OBJECTS.)
 
 <img width="2524" height="1622" alt="image" src="https://github.com/user-attachments/assets/b420c719-0223-4558-8feb-273b96899504" />
 

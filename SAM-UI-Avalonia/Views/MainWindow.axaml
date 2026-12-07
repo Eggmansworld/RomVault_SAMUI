@@ -301,6 +301,10 @@
                                ToolTip.Tip="{Binding Message}"/>
                     <DockPanel Margin="10,3,10,5">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="CPU" Classes="dim" VerticalAlignment="Center"/>
+                                <fx:CpuMeter Width="140" Height="18" VerticalAlignment="Center"/>
+                            </StackPanel>
                             <TextBlock Text="{Binding SpeedText}" Classes="dim"/>
                             <TextBlock Classes="dim"><Run Text="ELAPSED "/><Run Text="{Binding ElapsedText}" Foreground="{DynamicResource SamText}"/></TextBlock>
                             <TextBlock Text="{Binding EtaText}" FontWeight="Bold" Foreground="{DynamicResource SamAccent}"/>

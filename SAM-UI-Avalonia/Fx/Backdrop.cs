@@ -15,6 +15,14 @@ public static class FxSettings
     public static bool Floor { get; set; } = true;
     public static bool Copper { get; set; } = true;
 
+    private static bool _easterEggs = true, _animatedLogo = true;
+    public static bool EasterEggs { get => _easterEggs; set { _easterEggs = value; Changed?.Invoke(); } }
+    /// <summary>The header logo moves; off = a still image.</summary>
+    public static bool AnimatedLogo { get => _animatedLogo; set { _animatedLogo = value; Changed?.Invoke(); } }
+
+    /// <summary>A setting changed that needs a redraw even when nothing else is animating.</summary>
+    public static event Action? Changed;
+
     public const int MinBalls = 1, MaxBalls = 128;
     private static int _ballCount = 24;
     public static int BallCount
@@ -41,6 +49,8 @@ public static class FxSettings
         BallCount = c.BallCount;
         StarCount = c.StarCount;
         VectorBackdrop.BoingEscapes = c.BoingEscapes;
+        EasterEggs = c.EasterEggs;
+        AnimatedLogo = c.AnimatedLogo;
     }
 }
 
@@ -284,11 +294,12 @@ public sealed class VectorBackdrop : FxControl
         if (FxSettings.Balls) DrawBalls(ctx, t, w, h, floorAlpha);
         if (AllowBoing)
         {
-            UpdateAndDrawBoing(ctx, w, h);
-            if (FxClock.Enabled)
+            if (FxSettings.EasterEggs && FxClock.Enabled)
             {
+                UpdateAndDrawBoing(ctx, w, h);
                 UpdateAndDrawDevil(ctx, w, h);
             }
+            else SuppressEggs();
         }
     }
 
@@ -551,7 +562,7 @@ public sealed class VectorBackdrop : FxControl
     // =================================================================== Boing ball easter egg
 
     /// <summary>The ball appears after this much time with the app open (and again this long after it leaves).</summary>
-    public static readonly double BoingEverySeconds = TestSeconds ?? 20 * 60;
+    public static readonly double BoingEverySeconds = TestSeconds ?? 30 * 60;
 
     /// <summary>Testing only: SAMUI_EGG_SECONDS=n makes both timed visits come every n seconds.</summary>
     private static double? TestSeconds => double.TryParse(Environment.GetEnvironmentVariable("SAMUI_EGG_SECONDS"), out double s) && s > 0 ? s : null;
@@ -569,8 +580,24 @@ public sealed class VectorBackdrop : FxControl
     private static bool _devilRequested;
     private readonly DevilEgg _devil = new();
 
-    /// <summary>The devil visits every 25 minutes (counted from the end of its last visit).</summary>
-    public static readonly double DevilEverySeconds = TestSeconds is { } ts ? ts * 1.25 : 25 * 60;
+    /// <summary>The devil visits every 45 minutes (counted from the end of its last visit).</summary>
+    public static readonly double DevilEverySeconds = TestSeconds is { } ts ? ts * 1.5 : 45 * 60;
+
+    /// <summary>Raised (on the UI thread) when a visitor has gone: "boing" or "devil".</summary>
+    public static event Action<string>? EggGone;
+
+    internal static void RaiseEggGone(string which) =>
+        Avalonia.Threading.Dispatcher.UIThread.Post(() => EggGone?.Invoke(which));
+
+    /// <summary>Visitors switched off (or effects frozen): send away anything here and hold the timers.</summary>
+    private void SuppressEggs()
+    {
+        double t = FxClock.T;
+        if (_boingActive) { _boingActive = false; RaiseEggGone("boing"); }
+        if (_devil.Active) { _devil.Stop(); RaiseEggGone("devil"); }
+        _boingRequested = _devilRequested = false;
+        _boingLastEnd = _devilLastEnd = t;
+    }
     private static double _devilLastEnd;
 
     private void UpdateAndDrawDevil(DrawingContext ctx, double w, double h)
@@ -588,15 +615,19 @@ public sealed class VectorBackdrop : FxControl
             _devil.LeaveNow(t, escape: canEscape); // D while it's here: off it goes (and out)
         }
 
-        bool wasActive = _devil.Active;
+        bool wasActive = _devil.Active, handedOff = false;
         _devil.Draw(ctx, t, w, h);
         if (_devil.Handoff is { } hf && OperatingSystem.IsWindows() && TopLevel.GetTopLevel(this) is { } top)
         {
             _devil.Handoff = null;
             double sw = DevilEgg.SpriteW * hf.Px, sh = DevilEgg.SpriteH * hf.Px;
-            DevilOverlay.Launch(this.PointToScreen(new Point(hf.X - sw / 2, hf.Y - sh / 2)), hf.Px, top.RenderScaling, hf.FaceLeft);
+            handedOff = DevilOverlay.Launch(this.PointToScreen(new Point(hf.X - sw / 2, hf.Y - sh / 2)), hf.Px, top.RenderScaling, hf.FaceLeft);
         }
-        if (wasActive && !_devil.Active) _devilLastEnd = t; // restart the 25 minute timer
+        if (wasActive && !_devil.Active)
+        {
+            _devilLastEnd = t;                     // restart the 45 minute timer
+            if (!handedOff) RaiseEggGone("devil"); // otherwise the desktop window reports it when it closes
+        }
     }
 
     /// <summary>"D" key: release the devil.</summary>
@@ -652,7 +683,8 @@ public sealed class VectorBackdrop : FxControl
         else if (_boingX < -r - 4 || _boingX > w + r + 4)
         {
             _boingActive = false;
-            _boingLastEnd = t;                     // reset the 20 minute timer
+            _boingLastEnd = t;                     // reset the 30 minute timer
+            RaiseEggGone("boing");
             return;
         }
 
@@ -670,9 +702,10 @@ public sealed class VectorBackdrop : FxControl
             double vy = -4 * bounceH * (1 - 2 * p) / period;          // current vertical speed (DIP/s, down = +)
             double g = Math.Max(8 * bounceH / (period * period), 900); // same "gravity" as inside the window
             PixelPoint topLeft = this.PointToScreen(new Point(_boingX - r, cy - r));
-            BoingOverlay.Launch(topLeft, r, top.RenderScaling, _boingDir, speed, _boingSpin, vy, g);
+            if (!BoingOverlay.Launch(topLeft, r, top.RenderScaling, _boingDir, speed, _boingSpin, vy, g))
+                RaiseEggGone("boing");             // otherwise the desktop window reports it when it closes
             _boingActive = false;
-            _boingLastEnd = t; // reset the 20 minute timer
+            _boingLastEnd = t; // reset the 30 minute timer
             return;
         }
 

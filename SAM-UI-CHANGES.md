@@ -1,5 +1,11 @@
 # SAM-UI (Eggman Edition) – change log
 
+## v1.7.0 – 2026-12-07
+- **CPU monitor in the status bar:** overall CPU use of the whole PC (all programs, all cores) as a scrolling graph of the last 24 seconds plus the current percentage. Turns yellow above 60% and red above 85%. Keeps running with ANiMATED EFFECTS off; pauses while minimised.
+- **SETUP > ANiMATED LOGO:** switch it off and the SAM-UI logo at the top becomes a still image.
+- **SETUP > EASTER EGG OBJECTS:** the app's visitors can now be switched off altogether.
+- Visitors drop by less often, and the status line tidies up after them once they've gone.
+
 ## v1.6.3 – 2026-11-27
 - **Calmer vector balls:** the bouncing ball formation bounces 25% slower.
 - SETUP: one switch has a clearer name.

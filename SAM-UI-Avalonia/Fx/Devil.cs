@@ -38,6 +38,9 @@ public sealed class DevilEgg
     /// <summary>Set when an escaping devil reaches its exit: where it is, so a desktop window can take over.</summary>
     public (double X, double Y, double Px, bool FaceLeft)? Handoff { get; set; }
 
+    /// <summary>Gone at once (visitors switched off).</summary>
+    public void Stop() { _active = false; Handoff = null; }
+
     /// <summary>"D" again while it's here: leave now (and escape).</summary>
     public void LeaveNow(double t, bool escape)
     {
